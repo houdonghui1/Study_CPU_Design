@@ -1,0 +1,155 @@
+Exercise 7.49
+
+We add a control signal, CSRWrite, that is true to both write the CSR with rs1 | CSR and write
+the CSR to rd.
+We add the following hardware:
+• a multiplexer in front of the WD3 port to select either Result or (rs1 | CSR) to write to
+the register file.
+• A CSR register file. The CSR number is given in the immediate field (instr31:20) of the
+instruction. The CSR register file has a single read/write port. The OR gate perfroms
+rs1 | CSR) and feeds the result to the CSR register file’s WD (writedata) port.
+
+RISC-V multicycle processor modified to support the csrrs instruction
+ImmExt
+CLK
+A RD
+Instr / Data
+Memory
+PC 0
+1
+Instr
+SrcB
+ALUResult
+SrcA
+ALUOut
+MemWrite
+ALUSrcA1:0
+RegWrite
+Zero
+ResultSrc1:0
+CLK
+ALUControl2:0
+ALU
+WD
+WE
+CLK
+Adr
+Data
+CLK
+CLK
+AWriteData
+4
+CLK
+EN
+ALUSrcB1:0
+IRWrite
+AdrSrc
+PCWrite
+ReadData
+A1
+A3
+WD3
+RD2
+RD1WE3
+A2
+CLK
+Register
+File
+19:15
+11:7
+31:7
+24:20
+00
+01
+10
+Result
+Zero
+Control
+Unit
+ImmSrc1:0
+Extend
+Rs1
+Rs2
+CLK
+OldPC
+Rd
+EN
+00
+01
+10
+00
+01
+10
+PCNext
+30
+14:12 funct3
+funct75
+op6:0
+1
+0
+CSR
+12Instr31:20
+CSR
+A
+WD
+RDWE
+CSR
+Register
+File
+CLK CSRWrite
+CSRWrite
+x
+
+RISC-V multicycle control modified to support the csrrs instruction
+Main
+FSM
+ALUOp1:0
+ALU
+Decoder
+op6:0
+funct32:0 ALUControl2:0
+ALUSrcA1:0
+ResultSrc1:0
+ALUSrcB1:0
+AdrSrc
+funct75
+5
+IRWrite
+RegWrite
+MemWrite
+ImmSrc1:0
+Instr
+Decoderop6:0
+Branch PCWrite
+Zero
+PCUpdate
+CSRWrite
+
+Main FSM modified to support the csrrs instruction
+S1: Decode
+ALUSrcA = 01
+ALUSrcB = 01
+ALUOp = 00
+S8: ExecuteI
+ALUSrcA = 10
+ALUSrcB = 01
+ALUOp = 10
+Reset
+S6: ExecuteR
+ALUSrcA = 10
+ALUSrcB = 00
+ALUOp = 10
+S2: MemAdr
+ALUSrcA = 10
+ALUSrcB = 01
+ALUOp = 00
+op = 0000011 (lw)
+OR
+op = 0100011 (sw)
+op =
+0000011
+(lw)
+op =
+0100011
+(sw)
+op =

@@ -1,0 +1,228 @@
+Exercise 7.47
+
+We add a datapath signal, Misaligned, that is true when any of the two least significant bits of the
+address (ALUResult1:0) is 1. Misaligned feeds into the Control Unit.
+We also expand the Result multiplexer so that it can select mtvec (the instruction address of the
+exception handler). We also add enabled registers to hold mcause and mepc, the cause code of
+the exception (mcause) and the PC where the exception occurred (mepc). We expand the
+control unit to produce enables for these registers (CauseWrite and EPCWrite). A select signal,
+CauseSel, chooses amongst exception causes (i.e., cause codes). In this case, we are only
+supporting a single exception cause, the misaligned load exception (cause code = 4), so the
+multiplexer isn’t actually needed. But adding it allows us to expand to support other exception
+causes in the future.
+
+RISC-V multicycle processor modified to support the misaligned load exception
+ImmExt
+CLK
+A RD
+Instr / Data
+Memory
+PC 0
+1
+Instr
+SrcB
+ALUResult
+SrcA
+ALUOut
+MemWrite
+ALUSrcA1:0
+RegWrite
+Zero
+ResultSrc1:0
+CLK
+ALUControl2:0
+ALU
+WD
+WE
+CLK
+Adr
+Data
+CLK
+CLK
+AWriteData
+4
+CLK
+EN
+ALUSrcB1:0
+IRWrite
+AdrSrc
+PCWrite
+ReadData
+A1
+A3
+WD3
+RD2
+RD1WE3
+A2
+CLK
+Register
+File
+19:15
+11:7
+31:7
+24:20
+00
+01
+10
+Result
+Zero
+Control
+Unit
+ImmSrc1:0
+Extend
+Rs1
+Rs2
+CLK
+OldPC
+Rd
+EN
+00
+01
+10
+00
+01
+10
+PCNext
+30
+14:12 funct3
+funct75
+op6:0
+11mtvec
+CLK
+0
+1
+CLK
+EN
+EN
+CauseWrite
+EPCWrite
+2
+4
+CauseSel
+mcause
+mepc
+1 0
+Misaligned
+Misaligned
+
+RISC-V multicycle control modified to support the misaligned load exception
+Main
+FSM
+ALUOp1:0
+ALU
+Decoder
+op6:0
+funct32:0 ALUControl2:0
+ALUSrcA1:0
+ResultSrc1:0
+ALUSrcB1:0
+AdrSrc
+funct75
+5
+IRWrite
+RegWrite
+MemWrite
+ImmSrc1:0
+Instr
+Decoderop6:0
+Branch PCWrite
+Zero
+PCUpdate
+CauseWrite
+EPCWrite
+CauseSel
+Misaligned
+
+Main FSM modified to support the misaligned load exception
+S1: Decode
+ALUSrcA = 01
+ALUSrcB = 01
+ALUOp = 00
+S8: ExecuteI
+ALUSrcA = 10
+ALUSrcB = 01
+ALUOp = 10
+Reset
+S6: ExecuteR
+ALUSrcA = 10
+ALUSrcB = 00
+ALUOp = 10
+S2: MemAdr
+ALUSrcA = 10
+ALUSrcB = 01
+ALUOp = 00
+op = 0000011 (lw)
+OR
+op = 0100011 (sw)
+op =
+0100011
+(sw)
+op =
+0110011
+(R-type)
+op =
+  0010011
+     (I-type ALU)
+op =
+     1101111
+          (jal)
+op =
+    1100011
+                (beq)
+State Datapath mOp
+Fetch Instr  Mem[PC]; PC   PC+4
+Decode ALUOut   PCTarget
+MemAdr ALUOut   rs1 + imm
+MemRead Data   Mem[ALUOut]
+MemWB rd   Data
+MemWrite Mem[ALUOut]   rd
+ExecuteR ALUOut   rs1 op rs2
+ExecuteI ALUOut   rs1 op imm
+ALUWB rd   ALUOut
+BEQ ALUResult = rs1-rs2; if Zero, PC = ALUOut
+JAL PC = ALUOut; ALUOut = PC+4
+Misaligned PC   mtvec; mcause      mepc   PC
+S9: JAL
+ALUSrcA = 01
+ALUSrcB = 10
+ALUOp = 00
+ResultSrc = 00
+PCUpdate
+S4: MemWB
+ResultSrc = 01
+RegWrite
+S7: ALUWB
+ResultSrc = 00
+RegWrite
+S10: BEQ
+ALUSrcA = 10
+ALUSrcB = 00
+ALUOp = 01
+ResultSrc = 00
+Branch
+S0: Fetch
+AdrSrc = 0
+IRWrite
+ALUSrcA = 00
+ALUSrcB =10
+ALUOp = 00
+ResultSrc = 10
+PCUpdate
+S3: MemRead
+ResultSrc = 00
+AdrSrc = 1
+S5: MemWrite
+ResultSrc = 00
+AdrSrc = 1
+MemWrite
+S11: Misaligned
+ResultSrc = 11
+CauseSel = 1
+PCUpdate
+CauseWrite
+EPCWrite
+op = 0000011 (lw)
+AND Misaligned
+op = 0000011 (lw)
+AND Misaligned
+

@@ -1,0 +1,1008 @@
+Exercise 7.25
+
+RISC-V multicycle processor
+
+module testbench();
+
+  logic        clk;
+  logic        reset;
+
+  logic [31:0] WriteData, DataAdr;
+  logic        MemWrite;
+
+  // instantiate device to be tested
+  top dut(clk, reset, WriteData, DataAdr, MemWrite);
+
+  // initialize test
+  initial
+    begin
+      reset <= 1; # 22; reset <= 0;
+    end
+
+  // generate clock to sequence tests
+  always
+    begin
+      clk <= 1; # 5; clk <= 0; # 5;
+    end
+
+  // check results
+  always @(negedge clk)
+    begin
+      if(MemWrite) begin
+        if(DataAdr === 100 & WriteData === 25) begin
+          $display("Simulation succeeded");
+          $stop;
+        end else if (DataAdr !== 96) begin
+          $display("Simulation failed");
+          $stop;
+        end
+      end
+    end
+endmodule
+
+module top(input  logic        clk, reset,
+           output logic [31:0] WriteDataM, DataAdrM,
+           output logic        MemWriteM);
+
+  logic [31:0] PCF, InstrF, ReadDataM;
+
+  // instantiate processor and memories
+  riscv riscv(clk, reset, PCF, InstrF, MemWriteM, DataAdrM,
+              WriteDataM, ReadDataM);
+  imem imem(PCF, InstrF);
+  dmem dmem(clk, MemWriteM, DataAdrM, WriteDataM, ReadDataM);
+endmodule
+
+module riscv(input  logic        clk, reset,
+             output logic [31:0] PCF,
+             input  logic [31:0] InstrF,
+             output logic        MemWriteM,
+             output logic [31:0] ALUResultM, WriteDataM,
+             input  logic [31:0] ReadDataM);
+
+  logic [6:0]  opD;
+  logic [2:0]  funct3D;
+  logic        funct7b5D;
+  logic [1:0]  ImmSrcD;
+  logic        ZeroE;
+  logic        PCSrcE;
+  logic [2:0]  ALUControlE;
+  logic        ALUSrcE;
+  logic     ResultSrcEb0;
+  logic        RegWriteM;
+  logic [1:0]  ResultSrcW;
+  logic        RegWriteW;
+
+  logic [1:0]  ForwardAE, ForwardBE;
+  logic        StallF, StallD, FlushD, FlushE;
+
+  logic [4:0] Rs1D, Rs2D, Rs1E, Rs2E, RdE, RdM, RdW;
+
+  controller c(clk, reset,
+               opD, funct3D, funct7b5D, ImmSrcD,
+               FlushE, ZeroE, PCSrcE, ALUControlE, ALUSrcE, ResultSrcEb0,
+               MemWriteM, RegWriteM,
+      RegWriteW, ResultSrcW);
+
+  datapath dp(clk, reset,
+              StallF, PCF, InstrF,
+     opD, funct3D, funct7b5D, StallD, FlushD, ImmSrcD,
+     FlushE, ForwardAE, ForwardBE, PCSrcE, ALUControlE,
+ALUSrcE, ZeroE,
+              MemWriteM, WriteDataM, ALUResultM, ReadDataM,
+              RegWriteW, ResultSrcW,
+              Rs1D, Rs2D, Rs1E, Rs2E, RdE, RdM, RdW);
+
+  hazard  hu(Rs1D, Rs2D, Rs1E, Rs2E, RdE, RdM, RdW,
+             PCSrcE, ResultSrcEb0, RegWriteM, RegWriteW,
+             ForwardAE, ForwardBE, StallF, StallD, FlushD, FlushE);
+
+endmodule
+
+module controller(input  logic   clk, reset,
+                  // Decode stage control signals
+                  input logic [6:0]  opD,
+                  input logic [2:0]  funct3D,
+                  input logic       funct7b5D,
+                  output logic [1:0] ImmSrcD,
+                  // Execute stage control signals
+                  input logic       FlushE,
+                  input logic       ZeroE,
+                  output logic       PCSrcE,        // for datapath and
+Hazard Unit
+                  output logic [2:0] ALUControlE,
+                  output logic       ALUSrcE,
+                  output logic       ResultSrcEb0,  // for Hazard Unit
+                  // Memory stage control signals
+                  output logic       MemWriteM,
+                  output logic       RegWriteM,     // for Hazard Unit
+
+                  // Writeback stage control signals
+                  output logic       RegWriteW,     // for datapath and
+Hazard Unit
+                  output logic [1:0] ResultSrcW);
+
+  // pipelined control signals
+  logic    RegWriteD, RegWriteE;
+  logic [1:0] ResultSrcD, ResultSrcE, ResultSrcM;
+  logic       MemWriteD, MemWriteE;
+  logic    JumpD, JumpE;
+  logic    BranchD, BranchE;
+  logic [1:0] ALUOpD;
+  logic [2:0] ALUControlD;
+  logic    ALUSrcD;
+
+  // Decode stage logic
+  maindec md(opD, ResultSrcD, MemWriteD, BranchD,
+             ALUSrcD, RegWriteD, JumpD, ImmSrcD, ALUOpD);
+  aludec  ad(opD[5], funct3D, funct7b5D, ALUOpD, ALUControlD);
+
+  // Execute stage pipeline control register and logic
+  floprc #(10) controlregE(clk, reset, FlushE,
+                           {RegWriteD, ResultSrcD, MemWriteD, JumpD, BranchD,
+ALUControlD, ALUSrcD},
+                           {RegWriteE, ResultSrcE, MemWriteE, JumpE, BranchE,
+ALUControlE, ALUSrcE});
+
+  assign PCSrcE = (BranchE & ZeroE) | JumpE;
+  assign ResultSrcEb0 = ResultSrcE[0];
+
+  // Memory stage pipeline control register
+  flopr #(4) controlregM(clk, reset,
+                         {RegWriteE, ResultSrcE, MemWriteE},
+                         {RegWriteM, ResultSrcM, MemWriteM});
+
+  // Writeback stage pipeline control register
+  flopr #(3) controlregW(clk, reset,
+                         {RegWriteM, ResultSrcM},
+                         {RegWriteW, ResultSrcW});
+endmodule
+
+module maindec(input  logic [6:0] op,
+               output logic [1:0] ResultSrc,
+               output logic       MemWrite,
+               output logic       Branch, ALUSrc,
+               output logic       RegWrite, Jump,
+               output logic [1:0] ImmSrc,
+               output logic [1:0] ALUOp);
+
+  logic [10:0] controls;
+
+  assign {RegWrite, ImmSrc, ALUSrc, MemWrite,
+          ResultSrc, Branch, ALUOp, Jump} = controls;
+
+  always_comb
+    case(op)
+    // RegWrite_ImmSrc_ALUSrc_MemWrite_ResultSrc_Branch_ALUOp_Jump
+      7'b0000011: controls = 11'b1_00_1_0_01_0_00_0; // lw
+      7'b0100011: controls = 11'b0_01_1_1_00_0_00_0; // sw
+      7'b0110011: controls = 11'b1_xx_0_0_00_0_10_0; // R-type
+      7'b1100011: controls = 11'b0_10_0_0_00_1_01_0; // beq
+      7'b0010011: controls = 11'b1_00_1_0_00_0_10_0; // I-type ALU
+      7'b1101111: controls = 11'b1_11_0_0_10_0_00_1; // jal
+      7'b0000000: controls = 11'b0_00_0_0_00_0_00_0; // need valid values at
+reset
+      default:    controls = 11'bx_xx_x_x_xx_x_xx_x; // non-implemented
+instruction
+    endcase
+endmodule
+
+module aludec(input  logic       opb5,
+
+              input  logic [2:0] funct3,
+              input  logic       funct7b5,
+              input  logic [1:0] ALUOp,
+              output logic [2:0] ALUControl);
+
+  logic  RtypeSub;
+  assign RtypeSub = funct7b5 & opb5;  // TRUE for R-type subtract instruction
+
+  always_comb
+    case(ALUOp)
+      2'b00:                ALUControl = 3'b000; // addition
+      2'b01:                ALUControl = 3'b001; // subtraction
+      default: case(funct3) // R-type or I-type ALU
+                 3'b000:  if (RtypeSub)
+                            ALUControl = 3'b001; // sub
+                          else
+                            ALUControl = 3'b000; // add, addi
+                 3'b010:    ALUControl = 3'b101; // slt, slti
+                 3'b110:    ALUControl = 3'b011; // or, ori
+                 3'b111:    ALUControl = 3'b010; // and, andi
+                 default:   ALUControl = 3'bxxx; // ???
+               endcase
+    endcase
+endmodule
+
+module datapath(input logic clk, reset,
+                // Fetch stage signals
+                input  logic        StallF,
+                output logic [31:0] PCF,
+                input  logic [31:0] InstrF,
+                // Decode stage signals
+                output logic [6:0]  opD,
+                output logic [2:0] funct3D,
+                output logic        funct7b5D,
+                input  logic        StallD, FlushD,
+                input  logic [1:0]  ImmSrcD,
+                // Execute stage signals
+                input  logic        FlushE,
+                input  logic [1:0]  ForwardAE, ForwardBE,
+                input  logic        PCSrcE,
+                input  logic [2:0]  ALUControlE,
+                input  logic        ALUSrcE,
+                output logic        ZeroE,
+                // Memory stage signals
+                input  logic        MemWriteM,
+                output logic [31:0] WriteDataM, ALUResultM,
+                input  logic [31:0] ReadDataM,
+                // Writeback stage signals
+                input  logic        RegWriteW,
+                input  logic [1:0]  ResultSrcW,
+                // Hazard Unit signals
+                output logic [4:0]  Rs1D, Rs2D, Rs1E, Rs2E,
+                output logic [4:0]  RdE, RdM, RdW);
+
+  // Fetch stage signals
+  logic [31:0] PCNextF, PCPlus4F;
+  // Decode stage signals
+
+  logic [31:0] InstrD;
+  logic [31:0] PCD, PCPlus4D;
+  logic [31:0] RD1D, RD2D;
+  logic [31:0] ImmExtD;
+  logic [4:0]  RdD;
+  // Execute stage signals
+  logic [31:0] RD1E, RD2E;
+  logic [31:0] PCE, ImmExtE;
+  logic [31:0] SrcAE, SrcBE;
+  logic [31:0] ALUResultE;
+  logic [31:0] WriteDataE;
+  logic [31:0] PCPlus4E;
+  logic [31:0] PCTargetE;
+  // Memory stage signals
+  logic [31:0] PCPlus4M;
+  // Writeback stage signals
+  logic [31:0] ALUResultW;
+  logic [31:0] ReadDataW;
+  logic [31:0] PCPlus4W;
+  logic [31:0] ResultW;
+
+  // Fetch stage pipeline register and logic
+  mux2    #(32) pcmux(PCPlus4F, PCTargetE, PCSrcE, PCNextF);
+  flopenr #(32) pcreg(clk, reset, ~StallF, PCNextF, PCF);
+  adder         pcadd(PCF, 32'h4, PCPlus4F);
+
+  // Decode stage pipeline register and logic
+  flopenrc #(96) regD(clk, reset, FlushD, ~StallD,
+                      {InstrF, PCF, PCPlus4F},
+                      {InstrD, PCD, PCPlus4D});
+  assign opD       = InstrD[6:0];
+  assign funct3D   = InstrD[14:12];
+  assign funct7b5D = InstrD[30];
+  assign Rs1D      = InstrD[19:15];
+  assign Rs2D      = InstrD[24:20];
+  assign RdD       = InstrD[11:7];
+
+  regfile        rf(clk, RegWriteW, Rs1D, Rs2D, RdW, ResultW, RD1D, RD2D);
+  extend         ext(InstrD[31:7], ImmSrcD, ImmExtD);
+
+  // Execute stage pipeline register and logic
+  floprc #(175) regE(clk, reset, FlushE,
+                     {RD1D, RD2D, PCD, Rs1D, Rs2D, RdD, ImmExtD, PCPlus4D},
+                     {RD1E, RD2E, PCE, Rs1E, Rs2E, RdE, ImmExtE, PCPlus4E});
+
+  mux3   #(32)  faemux(RD1E, ResultW, ALUResultM, ForwardAE, SrcAE);
+  mux3   #(32)  fbemux(RD2E, ResultW, ALUResultM, ForwardBE, WriteDataE);
+  mux2   #(32)  srcbmux(WriteDataE, ImmExtE, ALUSrcE, SrcBE);
+  alu           alu(SrcAE, SrcBE, ALUControlE, ALUResultE, ZeroE);
+  adder         branchadd(ImmExtE, PCE, PCTargetE);
+
+  // Memory stage pipeline register
+  flopr  #(101) regM(clk, reset,
+                     {ALUResultE, WriteDataE, RdE, PCPlus4E},
+                     {ALUResultM, WriteDataM, RdM, PCPlus4M});
+
+  // Writeback stage pipeline register and logic
+
+  flopr  #(101) regW(clk, reset,
+                     {ALUResultM, ReadDataM, RdM, PCPlus4M},
+                     {ALUResultW, ReadDataW, RdW, PCPlus4W});
+  mux3   #(32)  resultmux(ALUResultW, ReadDataW, PCPlus4W, ResultSrcW,
+ResultW);
+endmodule
+
+// Hazard Unit: forward, stall, and flush
+module hazard(input  logic [4:0] Rs1D, Rs2D, Rs1E, Rs2E, RdE, RdM, RdW,
+              input  logic       PCSrcE, ResultSrcEb0,
+              input  logic       RegWriteM, RegWriteW,
+              output logic [1:0] ForwardAE, ForwardBE,
+              output logic       StallF, StallD, FlushD, FlushE);
+
+  logic lwStallD;
+
+  // forwarding logic
+  always_comb begin
+    ForwardAE = 2'b00;
+    ForwardBE = 2'b00;
+    if (Rs1E != 5'b0)
+      if      ((Rs1E == RdM) & RegWriteM) ForwardAE = 2'b10;
+      else if ((Rs1E == RdW) & RegWriteW) ForwardAE = 2'b01;
+
+    if (Rs2E != 5'b0)
+      if      ((Rs2E == RdM) & RegWriteM) ForwardBE = 2'b10;
+      else if ((Rs2E == RdW) & RegWriteW) ForwardBE = 2'b01;
+  end
+
+  // stalls and flushes
+  assign lwStallD = ResultSrcEb0 & ((Rs1D == RdE) | (Rs2D == RdE));
+  assign StallD = lwStallD;
+  assign StallF = lwStallD;
+  assign FlushD = PCSrcE;
+  assign FlushE = lwStallD | PCSrcE;
+endmodule
+
+module regfile(input  logic        clk,
+               input  logic        we3,
+               input  logic [ 4:0] a1, a2, a3,
+               input  logic [31:0] wd3,
+               output logic [31:0] rd1, rd2);
+
+  logic [31:0] rf[31:0];
+
+  // three ported register file
+  // read two ports combinationally (A1/RD1, A2/RD2)
+  // write third port on rising edge of clock (A3/WD3/WE3)
+  // write occurs on falling edge of clock
+  // register 0 hardwired to 0
+
+  always_ff @(negedge clk)
+    if (we3) rf[a3] <= wd3;
+
+  assign rd1 = (a1 != 0) ? rf[a1] : 0;
+  assign rd2 = (a2 != 0) ? rf[a2] : 0;
+endmodule
+
+module adder(input  [31:0] a, b,
+             output [31:0] y);
+
+  assign y = a + b;
+endmodule
+
+module extend(input  logic [31:7] instr,
+              input  logic [1:0]  immsrc,
+              output logic [31:0] immext);
+
+  always_comb
+    case(immsrc)
+               // I-type
+      2'b00:   immext = {{20{instr[31]}}, instr[31:20]};
+               // S-type (stores)
+      2'b01:   immext = {{20{instr[31]}}, instr[31:25], instr[11:7]};
+               // B-type (branches)
+      2'b10:   immext = {{20{instr[31]}}, instr[7], instr[30:25],
+instr[11:8], 1'b0};
+               // J-type (jal)
+      2'b11:   immext = {{12{instr[31]}}, instr[19:12], instr[20],
+instr[30:21], 1'b0};
+      default: immext = 32'bx; // undefined
+    endcase
+endmodule
+
+module flopr #(parameter WIDTH = 8)
+              (input  logic             clk, reset,
+               input  logic [WIDTH-1:0] d,
+               output logic [WIDTH-1:0] q);
+
+  always_ff @(posedge clk, posedge reset)
+    if (reset) q <= 0;
+    else       q <= d;
+endmodule
+
+module flopenr #(parameter WIDTH = 8)
+                (input  logic             clk, reset, en,
+                 input  logic [WIDTH-1:0] d,
+                 output logic [WIDTH-1:0] q);
+
+  always_ff @(posedge clk, posedge reset)
+    if (reset)   q <= 0;
+    else if (en) q <= d;
+endmodule
+
+module flopenrc #(parameter WIDTH = 8)
+                (input  logic             clk, reset, clear, en,
+                 input  logic [WIDTH-1:0] d,
+                 output logic [WIDTH-1:0] q);
+
+  always_ff @(posedge clk, posedge reset)
+    if (reset)   q <= 0;
+    else if (en)
+      if (clear) q <= 0;
+      else       q <= d;
+
+endmodule
+
+module floprc #(parameter WIDTH = 8)
+              (input  logic clk,
+               input  logic reset,
+               input  logic clear,
+               input  logic [WIDTH-1:0] d,
+               output logic [WIDTH-1:0] q);
+
+  always_ff @(posedge clk, posedge reset)
+    if (reset) q <= 0;
+    else
+      if (clear) q <= 0;
+      else       q <= d;
+endmodule
+
+module mux2 #(parameter WIDTH = 8)
+             (input  logic [WIDTH-1:0] d0, d1,
+              input  logic             s,
+              output logic [WIDTH-1:0] y);
+
+  assign y = s ? d1 : d0;
+endmodule
+
+module mux3 #(parameter WIDTH = 8)
+             (input  logic [WIDTH-1:0] d0, d1, d2,
+              input  logic [1:0]       s,
+              output logic [WIDTH-1:0] y);
+
+  assign y = s[1] ? d2 : (s[0] ? d1 : d0);
+endmodule
+
+module imem(input  logic [31:0] a,
+            output logic [31:0] rd);
+
+  logic [31:0] RAM[63:0];
+
+  initial
+      $readmemh("riscvtest.txt",RAM);
+
+  assign rd = RAM[a[31:2]]; // word aligned
+endmodule
+
+module dmem(input  logic        clk, we,
+            input  logic [31:0] a, wd,
+            output logic [31:0] rd);
+
+  logic [31:0] RAM[63:0];
+
+  assign rd = RAM[a[31:2]]; // word aligned
+
+  always_ff @(posedge clk)
+    if (we) RAM[a[31:2]] <= wd;
+endmodule
+
+module alu(input  logic [31:0] a, b,
+           input  logic [2:0]  alucontrol,
+
+           output logic [31:0] result,
+           output logic        zero);
+
+  logic [31:0] condinvb, sum;
+  logic        v;              // overflow
+  logic        isAddSub;       // true when is add or subtract operation
+
+  assign condinvb = alucontrol[0] ? ~b : b;
+  assign sum = a + condinvb + alucontrol[0];
+  assign isAddSub = ~alucontrol[2] & ~alucontrol[1] |
+                    ~alucontrol[1] &  alucontrol[0];
+
+  always_comb
+    case (alucontrol)
+      3'b000:  result = sum;         // add
+      3'b001:  result = sum;         // subtract
+      3'b010:  result = a & b;       // and
+      3'b011:  result = a | b;       // or
+      3'b100:  result = a ^ b;       // xor
+      3'b101:  result = sum[31] ^ v; // slt
+      3'b110:  result = a << b[4:0]; // sll
+      3'b111:  result = a >> b[4:0]; // srl
+      default: result = 32'bx;
+    endcase
+
+  assign zero = (result == 32'b0);
+  assign v = ~(alucontrol[0] ^ a[31] ^ b[31]) & (a[31] ^ sum[31]) & isAddSub;
+endmodule
+
+Exercise 7.27
+
+RISC-V multicycle processor
+Enhanced to support all instructions from Exercise 7.13:
+xor, sll, srl, bne
+
+module testbench();
+
+  logic        clk;
+  logic        reset;
+
+  logic [31:0] WriteData, DataAdr;
+  logic        MemWrite;
+
+  // instantiate device to be tested
+  top dut(clk, reset, WriteData, DataAdr, MemWrite);
+
+  // initialize test
+  initial
+    begin
+      reset <= 1; # 22; reset <= 0;
+    end
+
+  // generate clock to sequence tests
+  always
+    begin
+      clk <= 1; # 5; clk <= 0; # 5;
+
+    end
+
+  // check results
+  always @(negedge clk)
+    begin
+      if(MemWrite) begin
+        if(DataAdr === 216 & WriteData === 4140) begin
+          $display("Simulation succeeded");
+          $stop;
+        end
+      end
+    end
+endmodule
+
+module top(input  logic        clk, reset,
+           output logic [31:0] WriteData, DataAdr,
+           output logic        MemWrite);
+
+  logic [31:0] ReadData;
+
+  // instantiate processor and memories
+  riscvmulti rvmulti(clk, reset, MemWrite, DataAdr,
+                     WriteData, ReadData);
+  mem mem(clk, MemWrite, DataAdr, WriteData, ReadData);
+endmodule
+
+module riscvmulti(input  logic        clk, reset,
+                  output logic        MemWrite,
+                  output logic [31:0] Adr, WriteData,
+                  input  logic [31:0] ReadData);
+
+  logic        RegWrite, jump;
+  logic [1:0]  ResultSrc;
+  logic [2:0]  ImmSrc;      // expand to 3-bits for lui and auipc
+  logic [3:0]  ALUControl;
+  logic       PCWrite;
+  logic       IRWrite;
+  logic [1:0]  ALUSrcA;
+  logic [1:0]  ALUSrcB;
+  logic       AdrSrc;
+  logic [3:0]  Flags;  // added for other branches
+  logic [6:0]  op;
+  logic [2:0]  funct3;
+  logic        funct7b5;
+  logic        LoadType;    // added for lbu
+  logic        StoreType;   // added for sb
+  logic        PCTargetSrc; // added for jalr
+
+  controller c(clk, reset, op, funct3, funct7b5, Flags,
+               ImmSrc, ALUSrcA, ALUSrcB,
+               ResultSrc, AdrSrc, ALUControl,
+               IRWrite, PCWrite, RegWrite, MemWrite,
+               LoadType, StoreType,                   // lbu, sb
+               PCTargetSrc);                          // jalr
+
+  datapath   dp(clk, reset,
+                ImmSrc, ALUSrcA, ALUSrcB,
+
+                ResultSrc, AdrSrc, IRWrite, PCWrite,
+                RegWrite, MemWrite, ALUControl,
+                LoadType, StoreType, PCTargetSrc,
+                op, funct3,
+                funct7b5, Flags, Adr, ReadData, WriteData);
+endmodule
+
+module controller(input  logic       clk,
+                  input  logic       reset,
+                  input  logic [6:0] op,
+                  input  logic [2:0] funct3,
+                  input  logic       funct7b5,
+                  input  logic [3:0] Flags,
+                  output logic [2:0] ImmSrc,
+                  output logic [1:0] ALUSrcA, ALUSrcB,
+                  output logic [1:0] ResultSrc,
+                  output logic       AdrSrc,
+                  output logic [3:0] ALUControl,
+                  output logic       IRWrite, PCWrite,
+                  output logic       RegWrite, MemWrite,
+                  output logic       LoadType,     // lbu
+                  output logic       StoreType,    // sb
+                  output logic       PCTargetSrc); // jalr
+
+  logic [1:0] ALUOp;
+  logic       Branch, PCUpdate;
+  logic       branchtaken; // added for other branches
+
+  // Main FSM
+  mainfsm fsm(clk, reset, op,
+              ALUSrcA, ALUSrcB, ResultSrc, AdrSrc,
+              IRWrite, PCUpdate, RegWrite, MemWrite,
+              ALUOp, Branch);
+
+  // ALU Decoder
+  aludec  ad(op[5], funct3, funct7b5, ALUOp, ALUControl);
+
+  // Instruction Decoder
+  instrdec id(op, ImmSrc);
+
+  // Branch logic
+  lsu     lsu(funct3, LoadType, StoreType);
+  bu      branchunit(Branch, Flags, funct3, branchtaken); // added for bne,
+blt, etc.
+
+  assign PCWrite = branchtaken | PCUpdate;
+
+endmodule
+
+module mainfsm(input  logic         clk,
+               input  logic         reset,
+               input  logic [6:0]   op,
+               output logic [1:0]   ALUSrcA, ALUSrcB,
+               output logic [1:0]   ResultSrc,
+               output logic         AdrSrc,
+               output logic         IRWrite, PCUpdate,
+               output logic         RegWrite, MemWrite,
+
+               output logic [1:0]   ALUOp,
+               output logic         Branch);
+
+  typedef enum logic [3:0] {FETCH, DECODE, MEMADR, MEMREAD, MEMWB, MEMWRITE,
+                            EXECUTER, EXECUTEI, ALUWB,
+                            BEQ, JAL, UNKNOWN} statetype;
+
+  statetype state, nextstate;
+  logic [14:0] controls;
+
+  // state register
+  always @(posedge clk or posedge reset)
+    if (reset) state <= FETCH;
+    else state <= nextstate;
+
+  // next state logic
+  always_comb
+    case(state)
+      FETCH:                     nextstate = DECODE;
+      DECODE: casez(op)
+                7'b0?00011:      nextstate = MEMADR;    // lw or sw
+                7'b0110011:      nextstate = EXECUTER;  // R-type
+                7'b0010011:      nextstate = EXECUTEI;  // addi
+                7'b1100011:      nextstate = BEQ;       // beq
+                7'b1101111:      nextstate = JAL;       // jal
+                default:         nextstate = UNKNOWN;
+              endcase
+      MEMADR:
+        if (op[5])               nextstate = MEMWRITE;  // sw
+        else                     nextstate = MEMREAD;   // lw
+      MEMREAD:                   nextstate = MEMWB;
+      EXECUTER:                  nextstate = ALUWB;
+      EXECUTEI:                  nextstate = ALUWB;
+      JAL:                       nextstate = ALUWB;
+      default:                   nextstate = FETCH;
+    endcase
+
+  // state-dependent output logic
+  always_comb
+    case(state)
+      FETCH:    controls = 15'b00_10_10_0_1100_00_0;
+      DECODE:   controls = 15'b01_01_00_0_0000_00_0;
+      MEMADR:   controls = 15'b10_01_00_0_0000_00_0;
+      MEMREAD:  controls = 15'b00_00_00_1_0000_00_0;
+      MEMWRITE: controls = 15'b00_00_00_1_0001_00_0;
+      MEMWB:    controls = 15'b00_00_01_0_0010_00_0;
+      EXECUTER: controls = 15'b10_00_00_0_0000_10_0;
+      EXECUTEI: controls = 15'b10_01_00_0_0000_10_0;
+      ALUWB:    controls = 15'b00_00_00_0_0010_00_0;
+      BEQ:     controls = 15'b10_00_00_0_0000_01_1;
+      JAL:     controls = 15'b01_10_00_0_0100_00_0;
+      default:  controls = 15'bxx_xx_xx_x_xxxx_xx_x;
+    endcase
+
+  assign {ALUSrcA, ALUSrcB, ResultSrc, AdrSrc, IRWrite, PCUpdate,
+  RegWrite, MemWrite, ALUOp, Branch} = controls;
+
+endmodule
+
+module aludec(input  logic       opb5,
+              input  logic [2:0] funct3,
+              input  logic       funct7b5,
+              input  logic [1:0] ALUOp,
+              output logic [3:0] ALUControl);   // expand to 4 bits for sra
+
+  logic  RtypeSub;
+  assign RtypeSub = funct7b5 & opb5;  // TRUE for R-type subtract instruction
+
+  always_comb
+    case(ALUOp)
+      2'b00:                ALUControl = 4'b000; // addition
+      2'b01:                ALUControl = 4'b001; // subtraction
+      default: case(funct3) // R-type or I-type ALU
+                 3'b000:  if (RtypeSub)
+                            ALUControl = 4'b0001; // sub
+                          else
+                            ALUControl = 4'b0000; // add, addi
+                 3'b001:    ALUControl = 4'b0110; // sll, slli
+                 3'b010:    ALUControl = 4'b0101; // slt, slti
+                 3'b100:    ALUControl = 4'b0100; // xor, xori
+                 3'b101:  if (funct7b5)
+                            ALUControl = 4'b1000; // sra, srai
+                          else
+                            ALUControl = 4'b0111; // srl, srli
+                 3'b110:    ALUControl = 4'b0011; // or, ori
+                 3'b111:    ALUControl = 4'b0010; // and, andi
+                 default:   ALUControl = 4'bxxx; // ???
+               endcase
+    endcase
+endmodule
+
+module instrdec (input  logic [6:0] op,
+                 output logic [2:0] ImmSrc);
+  always_comb
+    case(op)
+      7'b0110011: ImmSrc = 3'bxxx; // R-type
+      7'b0010011: ImmSrc = 3'b000; // I-type ALU
+      7'b0000011: ImmSrc = 3'b000; // lw / lbu
+      7'b0100011: ImmSrc = 3'b001; // sw / sb
+      7'b1100011: ImmSrc = 3'b010; // branches
+      7'b1101111: ImmSrc = 3'b011; // jal
+      7'b0110111: ImmSrc = 3'b100; // lui
+      7'b1100111: ImmSrc = 3'b000; // jalr
+      7'b0010111: ImmSrc = 3'b100; // auipc
+      default:    ImmSrc = 3'bxxx; // ???
+    endcase
+endmodule
+
+module datapath(input  logic        clk, reset,
+                input  logic [2:0]  ImmSrc,
+                input  logic [1:0]  ALUSrcA, ALUSrcB,
+                input  logic [1:0]  ResultSrc,
+            input  logic        AdrSrc,
+                input  logic        IRWrite, PCWrite,
+
+                input  logic        RegWrite, MemWrite,
+                input  logic [3:0]  alucontrol,
+                input  logic        LoadType, StoreType, // lbu, sb
+                input  logic        PCTargetSrc,
+                output logic [6:0]  op,
+                output logic [2:0]  funct3,
+                output logic        funct7b5,
+                output logic [3:0]  Flags,
+                output logic [31:0] Adr,
+                input  logic [31:0] ReadData,
+                output logic [31:0] WriteData);
+
+  logic [31:0] PC, OldPC, Instr, immext, ALUResult;
+  logic [31:0] SrcA, SrcB, RD1, RD2, A;
+  logic [31:0] Result, Data, ALUOut;
+
+  // next PC logic
+  flopenr #(32) pcreg(clk, reset, PCWrite, Result, PC);
+  flopenr #(32) oldpcreg(clk, reset, IRWrite, PC, OldPC);
+
+  // memory logic
+  mux2    #(32) adrmux(PC, Result, AdrSrc, Adr);
+  flopenr #(32) ir(clk, reset, IRWrite, ReadData, Instr);
+  flopr   #(32) datareg(clk, reset, ReadData, Data);
+
+  // register file logic
+  regfile       rf(clk, RegWrite, Instr[19:15], Instr[24:20],
+                   Instr[11:7], Result, RD1, RD2);
+  extend        ext(Instr[31:7], ImmSrc, immext);
+  flopr  #(32)  srcareg(clk, reset, RD1, A);
+  flopr  #(32)  wdreg(clk, reset, RD2, WriteData);
+
+  // ALU logic
+  mux3   #(32)  srcamux(PC, OldPC, A, ALUSrcA, SrcA);
+  mux3   #(32)  srcbmux(WriteData, immext, 32'd4, ALUSrcB, SrcB);
+  alu           alu(SrcA, SrcB, alucontrol, ALUResult, Flags);
+  flopr  #(32)  aluoutreg(clk, reset, ALUResult, ALUOut);
+  mux3   #(32)  resmux(ALUOut, Data, ALUResult, ResultSrc, Result);
+
+  // outputs to control unit
+  assign op       = Instr[6:0];
+  assign funct3   = Instr[14:12];
+  assign funct7b5 = Instr[30];
+
+endmodule
+
+module regfile(input  logic        clk,
+               input  logic        we3,
+               input  logic [ 4:0] a1, a2, a3,
+               input  logic [31:0] wd3,
+               output logic [31:0] rd1, rd2);
+
+  logic [31:0] rf[31:0];
+
+  // three ported register file
+
+  // read two ports combinationally (A1/RD1, A2/RD2)
+  // write third port on rising edge of clock (A3/WD3/WE3)
+  // register 0 hardwired to 0
+
+  always_ff @(posedge clk)
+    if (we3) rf[a3] <= wd3;
+
+  assign rd1 = (a1 != 0) ? rf[a1] : 0;
+  assign rd2 = (a2 != 0) ? rf[a2] : 0;
+endmodule
+
+module adder(input  [31:0] a, b,
+             output [31:0] y);
+
+  assign y = a + b;
+endmodule
+
+module extend(input  logic [31:7] instr,
+              input  logic [2:0]  immsrc,  // extended to 3 bits for lui
+              output logic [31:0] immext);
+
+  always_comb
+    case(immsrc)
+               // I-type
+      3'b000:   immext = {{20{instr[31]}}, instr[31:20]};
+               // S-type (stores)
+      3'b001:   immext = {{20{instr[31]}}, instr[31:25], instr[11:7]};
+               // B-type (branches)
+      3'b010:   immext = {{20{instr[31]}}, instr[7], instr[30:25],
+instr[11:8], 1'b0};
+               // J-type (jal)
+      3'b011:   immext = {{12{instr[31]}}, instr[19:12], instr[20],
+instr[30:21], 1'b0};
+               // U-type (lui, auipc)
+      3'b100:   immext = {instr[31:12], 12'b0};
+      default:  immext = 32'bx; // undefined
+    endcase
+endmodule
+
+// zeroextend module added for lbu
+module zeroextend(input logic  [7:0]  a,
+                  output logic [31:0] zeroimmext);
+
+  assign zeroimmext = {24'b0, a};
+endmodule
+
+module flopr #(parameter WIDTH = 8)
+              (input  logic             clk, reset,
+               input  logic [WIDTH-1:0] d,
+               output logic [WIDTH-1:0] q);
+
+  always_ff @(posedge clk, posedge reset)
+    if (reset) q <= 0;
+    else       q <= d;
+endmodule
+
+module flopenr #(parameter WIDTH = 8)
+                (input  logic             clk, reset, en,
+                 input  logic [WIDTH-1:0] d,
+                 output logic [WIDTH-1:0] q);
+
+  always_ff @(posedge clk, posedge reset)
+    if (reset)   q <= 0;
+    else if (en) q <= d;
+endmodule
+
+module mux2 #(parameter WIDTH = 8)
+             (input  logic [WIDTH-1:0] d0, d1,
+              input  logic             s,
+              output logic [WIDTH-1:0] y);
+
+  assign y = s ? d1 : d0;
+endmodule
+
+module mux3 #(parameter WIDTH = 8)
+             (input  logic [WIDTH-1:0] d0, d1, d2,
+              input  logic [1:0]       s,
+              output logic [WIDTH-1:0] y);
+
+  assign y = s[1] ? d2 : (s[0] ? d1 : d0);
+endmodule
+
+module mux4 #(parameter WIDTH = 8)
+             (input  logic [WIDTH-1:0] d0, d1, d2, d3,
+              input  logic [1:0]       s,
+              output logic [WIDTH-1:0] y);
+
+  assign y = s[1] ? (s[0] ? d3: d2) : (s[0] ? d1 : d0);
+endmodule
+
+module mem(input  logic        clk, we,
+           input  logic [31:0] a, wd,
+           output logic [31:0] rd);
+
+  logic [31:0] RAM[127:0];          // increased size of memory
+
+  initial
+      $readmemh("example.txt",RAM);
+
+  assign rd = RAM[a[31:2]]; // word aligned
+
+  always_ff @(posedge clk)
+    if (we) RAM[a[31:2]] <= wd;
+endmodule
+
+module alu(input  logic [31:0] a,
+           input  logic [31:0] b,
+           input  logic [3:0]  alucontrol,  // expanded to 4 bits for sra
+           output logic [31:0] result,
+           output logic [3:0]  flags);      // added for blt and other
+branches
+
+  logic [31:0] condinvb, sum;
+
+  logic        v, c, n, z;     // flags: overflow, carry out, negative, zero
+  logic        cout;           // carry out of adder
+  logic        isAdd;          // true if is an add operation
+  logic        isSub;          // true if is a subtract operation
+
+  assign flags = {v, c, n, z};
+  assign condinvb = alucontrol[0] ? ~b : b;
+  assign {cout, sum} = a + condinvb + alucontrol[0];
+  assign isAddSub = ~alucontrol[3] & ~alucontrol[2] & ~alucontrol[1] |
+                    ~alucontrol[3] & ~alucontrol[1] &  alucontrol[0];
+
+  always_comb
+    case (alucontrol)
+      4'b0000:  result = sum;                    // add
+      4'b0001:  result = sum;                    // subtract
+      4'b0010:  result = a & b;                  // and
+      4'b0011:  result = a | b;                  // or
+      4'b0100:  result = a ^ b;                  // xor
+      4'b0101:  result = sum[31] ^ v;                // slt
+      4'b0110:  result = a << b[4:0];            // sll
+      4'b0111:  result = a >> b[4:0];            // srl
+      4'b1000:  result = $signed(a) >>> b[4:0];  // sra
+      default:  result = 32'bx;
+    endcase
+
+  // added for blt and other branches
+  assign z = (result == 32'b0);
+  assign n = result[31];
+  assign c = cout & isAddSub;
+  assign v = ~(alucontrol[0] ^ a[31] ^ b[31]) & (a[31] ^ sum[31]) & isAddSub;
+endmodule
+
+// Load/store Unit (lsu) added for lbu
+module lsu(input  logic [2:0] funct3,
+           output logic       LoadType, StoreType);
+  always_comb
+    case(funct3)
+      3'b000:     {LoadType, StoreType} = 2'b01;
+      3'b010:     {LoadType, StoreType} = 2'b00;
+      3'b100:     {LoadType, StoreType} = 2'b1x;
+      default:    {LoadType, StoreType} = 2'bxx;
+    endcase
+endmodule
+
+// Branch Unit (bu) added for bne, blt, bltu, bge, bgeu
+module bu (input  logic       Branch,
+           input  logic [3:0] Flags,
+           input  logic [2:0] funct3,
+           output logic       taken);
+  logic  v, c, n, z;    // Flags: overflow, carry out, negative, zero
+  logic  cond;          // cond is 1 when condition for branch met
+  assign {v, c, n, z} = Flags;
+  assign taken = cond & Branch;
+
+  always_comb
+    case (funct3)
+      3'b000:  cond = z;        // beq
+
+      3'b001:  cond = ~z;       // bne
+      3'b100:  cond = (n ^ v);  // blt
+      3'b101:  cond = ~(n ^ v); // bge
+      3'b110:  cond = ~c;       // bltu
+      3'b111:  cond = c;        // bgeu
+      default: cond = 1'b0;
+    endcase
+endmodule
+
+Test Program:
+Use the same test program as shown in the solutions for Exercise 7.9.
+

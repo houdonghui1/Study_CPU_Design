@@ -1,0 +1,251 @@
+======================================================================
+RISC-V 处理器代码包 - 代码改动记录
+对照基准: 奇数题答案.pdf (221页, pypdf 提取)
+生成日期: 2026-08-21
+======================================================================
+
+一、总体说明
+----------------------------------------------------------------------
+1. 包1(单周期)、包2(多周期)、包3(流水线)的代码摘录自 PDF,
+   仅修复了 PDF 分页导致的格式损坏,未改变逻辑语义。
+2. 包4(异常处理)和包5(CSR扩展)的代码为补全实现,
+   PDF 中这两章只有框图和文字说明,无完整 SystemVerilog 代码。
+   基于多周期7.27代码 + PDF 的修改说明文字补全为可运行版本。
+3. 所有改动分为三类:
+   [格式修复] 删除 PDF 分页插入的空行/页眉
+   [格式修复] 合并被分页打断的续行(注释/代码)
+   [补全实现] PDF 无代码,根据说明文字编写
+
+======================================================================
+二、包1 单周期 (1_single_cycle) - 摘录自 PDF P158-163
+======================================================================
+
+[格式修复] rtl/riscvsingle.sv
+  位置: 第3-4行
+  PDF原文: input logic [31:0] Instr, <空行> output logic MemWrite,
+  改动后: input logic [31:0] Instr, output logic MemWrite,
+  原因: PDF第158页底部插入页眉导致空行,删除空行恢复连续参数列表
+
+[格式修复] rtl/maindec.sv
+  位置: 第24行
+  PDF原文: // non-implemented <换行> instruction
+  改动后: // non-implemented instruction
+  原因: PDF第159页底部打断注释,合并为一行
+
+[格式修复] rtl/extend.sv
+  位置: 第12-13行, 第15-16行
+  PDF原文: instr[30:25], <换行> instr[11:8], 1'b0;  (顶格续行)
+  改动后: instr[30:25], <换行>                          instr[11:8], 1'b0;
+  原因: PDF分页导致续行丢失缩进,补齐缩进对齐
+
+[格式修复] rtl/alu.sv
+  位置: 第2-3行
+  PDF原文: input logic [2:0] alucontrol, <空行> output logic [31:0] result,
+  改动后: input logic [2:0] alucontrol, output logic [31:0] result,
+  原因: PDF第162页底部插入页眉导致空行,删除空行
+
+其余模块(testbench/top/controller/aludec/datapath/regfile/adder/
+flopr/mux2/mux3/imem/dmem)与PDF原文完全一致,无改动。
+
+======================================================================
+三、包2 多周期 (2_multicycle) - 摘录自 PDF P173-191
+======================================================================
+
+[格式修复] rtl/mainfsm.sv
+  位置: 第8-9行
+  PDF原文: output logic RegWrite, MemWrite, <空行> output logic [1:0] ALUOp,
+  改动后: output logic RegWrite, MemWrite, output logic [1:0] ALUOp,
+  原因: PDF第184页底部插入页眉导致空行,删除空行
+
+[格式修复] rtl/controller.sv
+  位置: 第36-37行
+  PDF原文: // added for bne, <换行> blt, etc.
+  改动后: // added for bne, blt, etc.
+  原因: PDF分页打断注释,合并为一行
+
+其余模块与PDF原文一致,无改动。
+注: 包2包含7.25基础版(riscv/controller/maindec/aludec/datapath/hazard等)
+   和7.27扩展版(riscvmulti/mainfsm/instrdec/lsu/bu/zeroextend/mux4/mem等)。
+
+======================================================================
+四、包3 流水线 (3_pipeline) - 摘录自 PDF P194-204
+======================================================================
+
+[格式修复] rtl/riscv.sv
+  位置: 第28-29行
+  PDF原文: ALUSrcAE, ALUSrcBE, <换行> ResultSrcEb0,
+  改动后: ALUSrcAE, ALUSrcBE, ResultSrcEb0,
+  原因: PDF第195页底部打断参数续行,合并为一行
+  位置: 第30行
+  PDF原文: MemWriteM, RegWriteM, <换行>            RegWriteW, ResultSrcW);
+  改动后: MemWriteM, RegWriteM, <换行>               RegWriteW, ResultSrcW);
+  原因: 续行缩进规范化(原PDF缩进不一致)
+  位置: 第34-36行
+  PDF原文: opD, funct3D, funct7b5D, StallD, FlushD, ImmSrcD, <空行> FlushE, ForwardAE...
+  改动后: opD, funct3D, funct7b5D, StallD, FlushD, ImmSrcD, <换行> FlushE, ForwardAE...
+  原因: PDF第195页底部插入页眉导致空行,删除空行
+  位置: 第36行
+  PDF原文: <换行>ALUSrcAE, ALUSrcBE, ZeroE, (顶格续行)
+  改动后: <换行>              ALUSrcAE, ALUSrcBE, ZeroE,
+  原因: 续行缩进规范化
+
+[格式修复] rtl/controller.sv
+  位置: 第10-11行
+  PDF原文: // for datapath and <换行> Hazard Unit
+  改动后: // for datapath and Hazard Unit
+  原因: PDF分页打断注释,合并为一行
+  位置: 第18-20行
+  PDF原文: // for Hazard Unit <空行> // Writeback stage...
+  改动后: // for Hazard Unit <换行> // Writeback stage...
+  原因: PDF插入空行,删除空行
+  位置: 第21-22行
+  PDF原文: // for datapath and <换行> Hazard Unit
+  改动后: // for datapath and Hazard Unit
+  原因: PDF分页打断注释,合并为一行
+  位置: 第44-46行(流水线控制寄存器)
+  PDF原文: {...ALUSrcAD, ALUSrcBD}, <空行> {...ALUControlE, ALUSrcAE, ALUSrcBE});
+  改动后: {...ALUSrcAD, ALUSrcBD}, <换行> {...ALUControlE, ALUSrcAE, ALUSrcBE});
+  原因: PDF插入空行,删除空行
+
+[格式修复] rtl/datapath.sv
+  位置: 第98-99行
+  PDF原文: mux3 #(32) resultmux(ALUResultW, ReadDataW, PCPlus4W, ResultSrcW, <换行> ResultW);
+  改动后: mux3 #(32) resultmux(ALUResultW, ReadDataW, PCPlus4W, ResultSrcW, ResultW);
+  原因: PDF第200页底部打断代码,合并为一行
+
+[格式修复] rtl/extend.sv
+  位置: 第12-13行, 第15-16行
+  PDF原文: instr[30:25], <换行> instr[11:8], 1'b0;  (顶格续行)
+  改动后: instr[30:25], <换行>                          instr[11:8], 1'b0;
+  原因: 续行缩进规范化
+
+其余模块(testbench/top/maindec/aludec/hazard/regfile/adder/
+flopr/flopenr/flopenrc/floprc/mux2/mux3/imem/dmem/alu)
+与PDF原文一致,无改动。
+
+======================================================================
+五、包4 异常处理 (4_exception) - [补全实现]
+======================================================================
+
+PDF来源: Exercise 7.47 (P207-209)
+PDF内容: 仅有框图(信号名文本形式)和FSM状态说明文字,
+         无完整 SystemVerilog module 代码。
+
+[补全实现] rtl/mainfsm.sv
+  改动: 基于多周期7.27的mainfsm.sv,新增:
+    - 输入端口: Misaligned (异常检测信号)
+    - 输出端口: CauseWrite, EPCWrite (异常寄存器写使能)
+    - 新状态: MISALIGNED (PDF描述的FSM新增状态)
+    - 状态转移: MEMADR状态 若 op=lw 且 Misaligned=1 则跳转 MISALIGNED
+    - MISALIGNED状态控制信号: ResultSrc=11, PCUpdate=1, CauseWrite=1, EPCWrite=1
+  依据: PDF P209 FSM状态图 "S11: Misaligned" 节点描述
+
+[补全实现] rtl/controller.sv
+  改动: 基于多周期7.27的controller.sv,新增:
+    - 输入端口: Misaligned
+    - 输出端口: CauseWrite, EPCWrite
+    - 传递异常信号到 mainfsm 和 datapath
+  依据: PDF P208 控制器框图(含 CauseWrite/EPCWrite/Misaligned 信号)
+
+[补全实现] rtl/datapath.sv
+  改动: 基于多周期7.27的datapath.sv,新增:
+    - mtvec 寄存器 (异常入口地址,固定0x100)
+    - mcause 寄存器 (异常原因码,4=misaligned load,带CauseWrite使能)
+    - mepc 寄存器 (异常PC,带EPCWrite使能)
+    - Misaligned 检测逻辑: assign Misaligned = (ALUResult[1:0] != 2'b00)
+    - Result mux 扩展: 3选1(mux3)改为4选1(mux4),ResultSrc=11选mtvec
+  依据: PDF P207 文字说明 + 框图信号
+    PDF原文: "Misaligned is true when any of the two least significant
+              bits of the address (ALUResult1:0) is 1"
+    PDF原文: "expand the Result multiplexer so that it can select mtvec"
+    PDF原文: "add enabled registers to hold mcause and mepc"
+
+[补全实现] rtl/riscvmulti.sv
+  改动: 顶层连接 Misaligned/CauseWrite/EPCWrite 信号
+  依据: PDF P207 框图显示信号连接关系
+
+其余模块(maindec/aludec/instrdec/regfile等)直接复制自多周期7.27,无改动。
+
+======================================================================
+六、包5 CSR扩展 (5_csr) - [补全实现]
+======================================================================
+
+PDF来源: Exercise 7.49 (P210-212)
+PDF内容: 仅有框图和FSM状态说明文字,无完整代码。
+
+[补全实现] rtl/mainfsm.sv
+  改动: 基于异常处理包mainfsm.sv,新增:
+    - 输入端口: funct3 (用于识别csrrs)
+    - 输出端口: CSRWrite (CSR写使能)
+    - 新状态: CSRRS (PDF描述的FSM新增状态)
+    - 状态转移: DECODE状态 若 op=1110011(CSR指令) 则跳转 CSRRS
+    - CSRRS状态控制信号: ResultSrc=00, RegWrite=1, CSRWrite=1
+  依据: PDF P212 FSM状态图 "CSRRS" 节点描述
+    PDF原文: "CSR <- (CSR | rs1); rd <- CSR"
+
+[补全实现] rtl/controller.sv
+  改动: 基于异常处理包controller.sv,新增:
+    - 输出端口: CSRWrite
+    - 传递CSRWrite信号到 mainfsm 和 datapath
+  依据: PDF P211 控制器框图(含 CSRWrite 信号)
+
+[补全实现] rtl/datapath.sv
+  改动: 基于异常处理包datapath.sv,新增:
+    - CSR 寄存器文件例化 (csr_regfile)
+    - WD3 mux: 在寄存器堆写端口前增加mux2,选择 Result 或 CSROld
+    - CSR地址: Instr[31:20] (12位)
+    - CSR写数据: RD1 (rs1值)
+  依据: PDF P210 文字说明 + 框图
+    PDF原文: "a multiplexer in front of the WD3 port to select either
+              Result or (rs1 | CSR) to write to the register file"
+    PDF原文: "A CSR register file. The CSR number is given in the
+              immediate field (instr31:20) of the instruction"
+
+[补全实现] rtl/csr_regfile.sv [新增文件]
+  改动: 全新编写的CSR寄存器文件模块
+    - 12位地址输入,32位数据
+    - 实现的CSR地址: 0x300(mstatus),0x305(mtvec),0x340(mscratch),
+                      0x341(mepc),0x342(mcause)
+    - 读逻辑: 组合逻辑,根据CSRAddr输出CSROld
+    - 写逻辑: CSR <- CSR | rs1 (csrrs语义),带CSRWrite使能
+  依据: PDF P210 文字说明
+    PDF原文: "The OR gate performs rs1 | CSR and feeds the result
+              to the CSR register file's WD (writedata) port"
+  注: PDF未给出具体CSR地址映射,地址值根据RISC-V特权规范选择
+
+[补全实现] rtl/riscvmulti.sv
+  改动: 顶层连接 CSRWrite 信号
+  依据: PDF P210 框图显示信号连接关系
+
+其余模块(maindec/aludec/instrdec/regfile/lsu/bu等)直接复制自多周期7.27,无改动。
+
+======================================================================
+七、测试程序 example.txt 说明
+======================================================================
+
+包1/2/3 的 test/example.txt:
+  来源: 摘录自 PDF P163-164 (单周期测试程序)
+  改动: 删除 PDF 分页插入的页眉行,合并被分页打断的注释
+  内容: RISC-V汇编测试程序,含33条指令的机器码
+  验证: 单周期/多周期验证地址216写入4140;流水线验证地址132写入0xABCDE02E
+
+包4/5 的 test/example.txt:
+  来源: 复制自包2(多周期)的example.txt
+  说明: 异常处理和CSR扩展包沿用相同测试程序
+  注: 测试misaligned异常需手动修改测试程序使lw访问非对齐地址
+
+======================================================================
+八、改动统计
+======================================================================
+
+包1 单周期:    4个文件有格式修复,共6处改动,无逻辑改动
+包2 多周期:    2个文件有格式修复,共2处改动,无逻辑改动
+包3 流水线:    4个文件有格式修复,共8处改动,无逻辑改动
+包4 异常处理:  4个文件为补全实现(基于多周期7.27+PDF说明)
+包5 CSR扩展:   5个文件为补全实现(含1个全新csr_regfile.sv)
+
+结论:
+  包1-3(单周期/多周期/流水线)的代码完全摘录自PDF,
+  仅修复了PDF分页导致的格式损坏(空行/断行),未改变任何逻辑语义。
+  包4-5(异常处理/CSR)为基于PDF文字说明的补全实现,
+  PDF中这两章无完整代码,仅有框图和FSM状态描述。

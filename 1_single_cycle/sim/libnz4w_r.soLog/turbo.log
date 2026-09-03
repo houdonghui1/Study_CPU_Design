@@ -1,0 +1,3 @@
+Command Line: /home/houdonghui/synopsys/vcs-mx/O-2018.09-SP2/linux64/lib/libnz4w_r.so -usevlogan_front -q -lib /home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/sim/simv.daidir/work -2012 -enable_vfs_mp -enable_vfs_mt -flush_textdoc_sdb -enable_vfs_lock -incsave -binddoc_check
+uname(Linux secure-Precision-3660 5.15.0-139-generic #149~20.04.1-Ubuntu SMP Wed Apr 16 08:29:56 UTC 2025 x86_64)
+au time 0.031982 0.025178 0.011011 delta 92250112 92250112 total 325799936 325799936

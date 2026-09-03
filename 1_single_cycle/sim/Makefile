@@ -16,7 +16,7 @@
 RTL_DIR  := ../rtl
 TB_DIR   := ../tb
 TEST_DIR := ../test
-
+CMDFILE := ./vcs_sim_cmdfile.f
 # ---------------- 工具定义 ----------------
 VCS   := vcs
 VERDI := verdi
@@ -35,8 +35,9 @@ ALL_SRC := $(RTL_SRC) $(TB_SRC)
 #  -debug_access+all : 允许仿真期调试访问 (Verdi 需要)
 #  +define+DUMP_FSDB : 使能 testbench 中的 FSDB 波形 dump
 #  -P novas.tab      : 链接 Novas PLI, 提供 $fsdbDump* 系统任务
-VCS_OPTS := -sverilog -full64 -debug_access+all \
+VCS_OPTS := -sverilog -full64 -cpp g++-4.4 -cc gcc-4.4 -debug_access+all \
             +define+DUMP_FSDB \
+			-f ${CMDFILE} \
             -P $(NOVAS_DIR)/novas.tab $(NOVAS_DIR)/pli.a \
             -o simv \
             -l compile.log
@@ -60,7 +61,7 @@ run: compile
 
 # Verdi 查看波形 (后台启动)
 verdi:
-	$(VERDI) -f filelist.f -top testbench -ssf waveform.fsdb &
+	$(VERDI) -f filelist.f -f ${CMDFILE} -top testbench -ssf waveform.fsdb &
 
 # 清理所有仿真产物
 clean:

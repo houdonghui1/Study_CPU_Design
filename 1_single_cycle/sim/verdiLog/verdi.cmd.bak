@@ -1,0 +1,694 @@
+simSetSimulator "-vcssv" -exec \
+           "/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/sim/simv" \
+           -args
+debImport "-dbdir" \
+          "/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/sim/simv.daidir"
+debLoadSimResult \
+           /home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/sim/waveform.fsdb
+wvCreateWindow
+verdiWindowResize -win $_Verdi_1 "848" "174" "1440" "752"
+wvSelectGroup -win $_nWave2 {G1}
+wvRestoreSignal -win $_nWave2 \
+           "/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/sim/signal.rc" \
+           -overWriteAutoAlias on -appendSignals on
+wvScrollDown -win $_nWave2 3
+wvScrollUp -win $_nWave2 3
+wvSelectGroup -win $_nWave2 {G2}
+wvRenameGroup -win $_nWave2 {G2} {dmem}
+wvSelectGroup -win $_nWave2 {G3}
+wvRenameGroup -win $_nWave2 {G3} {cu}
+wvSelectGroup -win $_nWave2 {G4}
+wvRenameGroup -win $_nWave2 {G4} {dp}
+wvSetCursor -win $_nWave2 29.688087 -snap {("G1" 2)}
+wvSetCursor -win $_nWave2 29.688087 -snap {("G1" 2)}
+wvSetCursor -win $_nWave2 30.035316 -snap {("G1" 1)}
+srcHBSelect "testbench.dut.rvsingle" -win $_nTrace1
+srcHBSelect "testbench.dut.rvsingle" -win $_nTrace1
+schCreateWindow -delim "." -win $_nSchema1 -scope "testbench.dut.rvsingle"
+schSelect -win $_nSchema3 -inst "dp"
+schSelect -win $_nSchema3 -inst "dp"
+schPushViewIn -win $_nSchema3
+schSelect -win $_nSchema3 -inst "pcadd4"
+schPushViewIn -win $_nSchema3
+schSelect -win $_nSchema3 -inst "adder:SigOp0:4:4:Combo"
+schPushViewIn -win $_nSchema3
+srcSetScope -win $_nTrace1 "testbench.dut.rvsingle.dp.pcadd4" -delim "."
+srcSelect -win $_nTrace1 -range {4 4 1 14 1 1}
+srcBackwardHistory -win $_nTrace1
+srcHBSelect "testbench" -win $_nTrace1
+verdiDockWidgetSetCurTab -dock windowDock_nSchema_3
+schLastView -win $_nSchema3
+schSelect -win $_nSchema3 -inst "alu"
+schSelect -win $_nSchema3 -inst "alu"
+schPushViewIn -win $_nSchema3
+schSelect -win $_nSchema3 -inst "alu:Always0:15:26:Combo"
+schPushViewIn -win $_nSchema3
+srcSetScope -win $_nTrace1 "testbench.dut.rvsingle.dp.alu" -delim "."
+srcSelect -win $_nTrace1 -range {15 26 1 3 1 1}
+srcBackwardHistory -win $_nTrace1
+srcHBSelect "testbench" -win $_nTrace1
+verdiDockWidgetSetCurTab -dock windowDock_nSchema_3
+schSelect -win $_nSchema3 -inst "alu:SigOp0:10:10:Combo"
+schPushViewIn -win $_nSchema3
+srcSetScope -win $_nTrace1 "testbench.dut.rvsingle.dp.alu" -delim "."
+srcSelect -win $_nTrace1 -range {10 10 1 19 1 1}
+verdiDockWidgetSetCurTab -dock windowDock_nSchema_3
+schLastView -win $_nSchema3
+schLastView -win $_nSchema3
+schLastView -win $_nSchema3
+schLastView -win $_nSchema3
+schLastView -win $_nSchema3
+schPopViewUp -win $_nSchema3
+schPopViewUp -win $_nSchema3
+srcHBSelect "testbench.dut.rvsingle" -win $_nTrace1
+srcHBSelect "testbench.dut.rvsingle" -win $_nTrace1
+schSelect -win $_nSchema3 -inst "dmem"
+schPushViewIn -win $_nSchema3
+schSelect -win $_nSchema3 -inst "dmem:SigOp0:7:7:ComboMemory_RAM\[63:0\]"
+schPushViewIn -win $_nSchema3
+srcSetScope -win $_nTrace1 "testbench.dut.dmem" -delim "."
+srcSelect -win $_nTrace1 -range {7 7 1 12 1 1}
+verdiDockWidgetSetCurTab -dock windowDock_nSchema_3
+schPopViewUp -win $_nSchema3
+schPopViewUp -win $_nSchema3
+schPushViewIn -win $_nSchema3
+schSelect -win $_nSchema3 -inst "rvsingle"
+schPushViewIn -win $_nSchema3
+schSelect -win $_nSchema3 -inst "c"
+schPushViewIn -win $_nSchema3
+schSelect -win $_nSchema3 -inst "controller:SigOp0:20:20:Combo"
+schPushViewIn -win $_nSchema3
+srcSetScope -win $_nTrace1 "testbench.dut.rvsingle.c" -delim "."
+srcSelect -win $_nTrace1 -range {20 20 1 26 1 1}
+verdiDockWidgetSetCurTab -dock windowDock_nSchema_3
+schPopViewUp -win $_nSchema3
+schPopViewUp -win $_nSchema3
+schSelect -win $_nSchema3 -inst "rvsingle"
+schPushViewIn -win $_nSchema3
+schSelect -win $_nSchema3 -inst "dp"
+schPushViewIn -win $_nSchema3
+schSelect -win $_nSchema3 -inst "pcmux"
+schPushViewIn -win $_nSchema3
+schSelect -win $_nSchema3 -inst "mux2\(@1\):SigOp0:6:6:Combo"
+schPushViewIn -win $_nSchema3
+srcSetScope -win $_nTrace1 "testbench.dut.rvsingle.dp.pcmux" -delim "."
+srcSelect -win $_nTrace1 -range {6 6 1 18 1 1}
+verdiDockWidgetSetCurTab -dock windowDock_nSchema_3
+schPopViewUp -win $_nSchema3
+schSelect -win $_nSchema3 -inst "rf"
+schPushViewIn -win $_nSchema3
+schPopViewUp -win $_nSchema3
+schPopViewUp -win $_nSchema3
+schPopViewUp -win $_nSchema3
+verdiDockWidgetSetCurTab -dock widgetDock_MTB_SOURCE_TAB_1
+srcHBSelect "testbench.dut.rvsingle.dp" -win $_nTrace1
+srcSetScope -win $_nTrace1 "testbench.dut.rvsingle.dp" -delim "."
+srcHBSelect "testbench.dut.rvsingle.dp" -win $_nTrace1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 3
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvSelectSignal -win $_nWave2 {( "cu" 7 )} 
+wvSelectSignal -win $_nWave2 {( "dp" 4 )} 
+srcHBSelect "testbench.dut.rvsingle.dp.alu" -win $_nTrace1
+srcHBSelect "testbench.dut.rvsingle.dp.rf" -win $_nTrace1
+srcSetScope -win $_nTrace1 "testbench.dut.rvsingle.dp.rf" -delim "."
+srcHBSelect "testbench.dut.rvsingle.dp.rf" -win $_nTrace1
+srcDeselectAll -win $_nTrace1
+srcSelect -signal "we3" -line 2 -pos 1 -win $_nTrace1
+srcSelect -win $_nTrace1 -range {2 5 6 18 1 1}
+wvSetPosition -win $_nWave2 {("G1" 3)}
+wvSetPosition -win $_nWave2 {("G1" 0)}
+wvSetPosition -win $_nWave2 {("dmem" 4)}
+wvSetPosition -win $_nWave2 {("cu" 0)}
+wvSetPosition -win $_nWave2 {("cu" 1)}
+wvSetPosition -win $_nWave2 {("cu" 3)}
+wvSetPosition -win $_nWave2 {("cu" 6)}
+wvSetPosition -win $_nWave2 {("G1" 0)}
+wvSetPosition -win $_nWave2 {("cu" 7)}
+wvSetPosition -win $_nWave2 {("cu" 8)}
+wvSetPosition -win $_nWave2 {("cu" 9)}
+wvSetPosition -win $_nWave2 {("cu" 10)}
+wvSetPosition -win $_nWave2 {("cu" 11)}
+wvSetPosition -win $_nWave2 {("cu" 12)}
+wvSetPosition -win $_nWave2 {("dp" 0)}
+wvSetPosition -win $_nWave2 {("dp" 1)}
+wvSetPosition -win $_nWave2 {("dp" 2)}
+wvSetPosition -win $_nWave2 {("dp" 3)}
+wvSetPosition -win $_nWave2 {("dp" 4)}
+wvSetPosition -win $_nWave2 {("dp" 5)}
+wvSetPosition -win $_nWave2 {("dp" 6)}
+wvSetPosition -win $_nWave2 {("dp" 7)}
+wvSetPosition -win $_nWave2 {("G5" 0)}
+wvAddSignal -win $_nWave2 "/testbench/dut/rvsingle/dp/rf/we3" \
+           "/testbench/dut/rvsingle/dp/rf/a1\[4:0\]" \
+           "/testbench/dut/rvsingle/dp/rf/a2\[4:0\]" \
+           "/testbench/dut/rvsingle/dp/rf/a3\[4:0\]" \
+           "/testbench/dut/rvsingle/dp/rf/wd3\[31:0\]" \
+           "/testbench/dut/rvsingle/dp/rf/rd1\[31:0\]" \
+           "/testbench/dut/rvsingle/dp/rf/rd2\[31:0\]"
+wvSetPosition -win $_nWave2 {("G5" 0)}
+wvSetPosition -win $_nWave2 {("G5" 7)}
+wvSetPosition -win $_nWave2 {("G5" 7)}
+wvSelectGroup -win $_nWave2 {G5}
+wvRenameGroup -win $_nWave2 {G5} {rf}
+wvSetCursor -win $_nWave2 11.111331 -snap {("rf" 2)}
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvSetCursor -win $_nWave2 28.993629 -snap {("G1" 3)}
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvSelectSignal -win $_nWave2 {( "dp" 5 )} 
+wvSetCursor -win $_nWave2 14.583622 -snap {("dp" 4)}
+wvSelectSignal -win $_nWave2 {( "dp" 5 )} 
+wvSetCursor -win $_nWave2 17.187840 -snap {("dp" 4)}
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvSelectSignal -win $_nWave2 {( "cu" 11 )} 
+wvSelectSignal -win $_nWave2 {( "cu" 11 )} 
+wvSelectSignal -win $_nWave2 {( "cu" 11 )} 
+wvSetPosition -win $_nWave2 {("cu" 11)}
+wvExpandBus -win $_nWave2 {("cu" 11)}
+wvSetPosition -win $_nWave2 {("rf" 7)}
+wvSelectSignal -win $_nWave2 {( "cu" 11 )} 
+wvSetPosition -win $_nWave2 {("cu" 11)}
+wvCollapseBus -win $_nWave2 {("cu" 11)}
+wvSetPosition -win $_nWave2 {("cu" 11)}
+wvSetPosition -win $_nWave2 {("rf" 7)}
+wvSetCursor -win $_nWave2 10.069644 -snap {("cu" 11)}
+srcActiveTrace "testbench.dut.rvsingle.c.ImmSrc\[1:0\]" -win $_nTrace1 \
+           -TraceByDConWave -TraceTime 0 -TraceValue 00
+verdiDockWidgetSetCurTab -dock widgetDock_<Message>
+verdiDockWidgetSetCurTab -dock windowDock_OneSearch
+verdiWindowBeWindow -win $_OneSearch
+nsMsgAction -tab trace -index {0 0}
+nsMsgExpandItem -tab trace -index {0 0}
+nsMsgSelect -range {0 0 0-0}
+nsMsgAction -tab trace -index {0 0 0}
+nsMsgSelect -range {0 0 0-0}
+nsMsgExpandItem -tab trace -index {0 0 0}
+nsMsgSelect -range {0 0 0 4-4}
+viaCloseLogViewer -window "$_OneSearch"
+nsMsgExpandItem -tab trace -index {0 0 0 4}
+nsMsgExpandItem -tab trace -index {0 0 0 4 0}
+nsMsgSelect -range {0 0 0 4 0 0-0}
+nsMsgExpandItem -tab trace -index {0 0 0 4 0 0}
+nsMsgSwitchTab -tab general
+nsMsgSwitchTab -tab cmpl
+nsMsgSwitchTab -tab search
+nsMsgSwitchTab -tab intercon
+verdiDockWidgetSetCurTab -dock widgetDock_<Decl._Tree>
+verdiDockWidgetSetCurTab -dock widgetDock_<Inst._Tree>
+verdiDockWidgetSetCurTab -dock widgetDock_<Decl._Tree>
+verdiDockWidgetSetCurTab -dock widgetDock_<Inst._Tree>
+verdiDockWidgetMaximize -dock windowDock_nWave_2
+verdiDockWidgetRestore -dock windowDock_nWave_2
+verdiWindowBeWindow -win $_nWave2
+verdiWindowBeDocked -win $_nWave2
+verdiDockWidgetUndock -dock widgetDock_<Message>
+verdiDockWidgetDock -dock widgetDock_<Message>
+verdiDockWidgetHide -dock widgetDock_<Message>
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvSetCursor -win $_nWave2 29.167244 -snap {("G1" 2)}
+wvSetCursor -win $_nWave2 30.382545 -snap {("G1" 3)}
+wvSelectSignal -win $_nWave2 {( "G1" 1 )} 
+wvSaveSignal -win $_nWave2 \
+           "/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/sim/signal.rc"
+wvSelectSignal -win $_nWave2 {( "cu" 1 )} 
+wvSelectSignal -win $_nWave2 {( "cu" 1 )} 
+wvSetRadix -win $_nWave2 -format Bin
+wvSelectSignal -win $_nWave2 {( "cu" 5 )} 
+wvSelectSignal -win $_nWave2 {( "cu" 2 )} 
+wvSelectSignal -win $_nWave2 {( "cu" 2 )} 
+wvSetRadix -win $_nWave2 -format Bin
+wvSelectSignal -win $_nWave2 {( "cu" 8 )} 
+wvSetCursor -win $_nWave2 14.930851 -snap {("dp" 6)}
+wvSelectSignal -win $_nWave2 {( "cu" 12 )} 
+wvSetCursor -win $_nWave2 29.861702 -snap {("G1" 1)}
+wvScrollDown -win $_nWave2 4
+wvScrollUp -win $_nWave2 3
+wvScrollUp -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+srcHBSelect "testbench.dut.rvsingle.dp" -win $_nTrace1
+srcHBSelect "testbench.dut.rvsingle.dp" -win $_nTrace1
+srcSetScope -win $_nTrace1 "testbench.dut.rvsingle.dp" -delim "."
+srcHBSelect "testbench.dut.rvsingle.dp" -win $_nTrace1
+srcDeselectAll -win $_nTrace1
+srcSelect -signal "ALUResult" -line 10 -pos 1 -win $_nTrace1
+wvSetPosition -win $_nWave2 {("G1" 3)}
+wvSetPosition -win $_nWave2 {("G1" 0)}
+wvSetPosition -win $_nWave2 {("cu" 11)}
+wvSetPosition -win $_nWave2 {("cu" 12)}
+wvSetPosition -win $_nWave2 {("dp" 0)}
+wvSetPosition -win $_nWave2 {("dp" 1)}
+wvSetPosition -win $_nWave2 {("dp" 3)}
+wvSetPosition -win $_nWave2 {("dp" 4)}
+wvSetPosition -win $_nWave2 {("dp" 5)}
+wvSetPosition -win $_nWave2 {("dp" 6)}
+wvSetPosition -win $_nWave2 {("dp" 7)}
+wvSetPosition -win $_nWave2 {("rf" 0)}
+wvSetPosition -win $_nWave2 {("rf" 1)}
+wvSetPosition -win $_nWave2 {("rf" 2)}
+wvSetPosition -win $_nWave2 {("rf" 3)}
+wvSetPosition -win $_nWave2 {("rf" 2)}
+wvSetPosition -win $_nWave2 {("rf" 1)}
+wvSetPosition -win $_nWave2 {("rf" 0)}
+wvSetPosition -win $_nWave2 {("dp" 7)}
+wvSetPosition -win $_nWave2 {("dp" 6)}
+wvAddSignal -win $_nWave2 "/testbench/dut/rvsingle/dp/ALUResult\[31:0\]"
+wvSetPosition -win $_nWave2 {("dp" 6)}
+wvSetPosition -win $_nWave2 {("dp" 7)}
+wvSelectSignal -win $_nWave2 {( "cu" 5 )} 
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 4
+wvScrollDown -win $_nWave2 3
+wvScrollDown -win $_nWave2 2
+verdiWindowBeWindow -win $_nWave2
+wvResizeWindow -win $_nWave2 2101 355 1729 670
+wvResizeWindow -win $_nWave2 1910 -8 1920 1043
+wvResizeWindow -win $_nWave2 2101 355 1729 670
+verdiWindowBeDocked -win $_nWave2
+verdiWindowBeWindow -win $_nWave2
+wvResizeWindow -win $_nWave2 2091 347 1729 670
+verdiWindowBeDocked -win $_nWave2
+verdiDockWidgetSetCurTab -dock windowDock_nSchema_3
+verdiDockWidgetSetCurTab -dock widgetDock_MTB_SOURCE_TAB_1
+verdiWindowResize -win $_Verdi_1 "2217" "195" "1440" "752"
+verdiDockWidgetSetCurTab -dock widgetDock_<Decl._Tree>
+verdiDockWidgetSetCurTab -dock widgetDock_<Inst._Tree>
+verdiDockWidgetMaximize -dock windowDock_nWave_2
+verdiDockWidgetRestore -dock windowDock_nWave_2
+verdiDockWidgetMaximize -dock windowDock_nWave_2
+verdiWindowBeWindow -win $_nWave2
+wvResizeWindow -win $_nWave2 1910 365 1729 670
+verdiWindowBeDocked -win $_nWave2
+verdiWindowPreviousLayout -win $_Verdi_1
+wvResizeWindow -win $_nWave2 1910 502 1729 670
+verdiWindowPreviousLayout -win $_Verdi_1
+verdiWindowPreviousLayout -win $_Verdi_1
+verdiWindowPreviousLayout -win $_Verdi_1
+verdiWindowPreviousLayout -win $_Verdi_1
+verdiWindowPreviousLayout -win $_Verdi_1
+verdiWindowPreviousLayout -win $_Verdi_1
+verdiWindowPreviousLayout -win $_Verdi_1
+wvResizeWindow -win $_nWave2 2091 122 1729 670
+verdiWindowPreviousLayout -win $_Verdi_1
+verdiWindowPreviousLayout -win $_Verdi_1
+wvResizeWindow -win $_nWave2 2125 122 1729 670
+verdiWindowWorkMode -win $_Verdi_1 -hardwareDebug
+verdiDockWidgetSetCurTab -dock widgetDock_MTB_SOURCE_TAB_1
+verdiWindowWorkMode -win $_Verdi_1 -interactiveDebug
+verdiWindowWorkMode -win $_Verdi_1 -transactionDebug
+verdiWindowWorkMode -win $_Verdi_1 -hardwareDebug
+verdiDockWidgetSetCurTab -dock widgetDock_<Decl._Tree>
+verdiWindowBeDocked -win $_nWave2
+verdiWindowWorkMode -win $_Verdi_1 -hardwareDebug
+verdiWindowWorkMode -win $_Verdi_1 -interactiveDebug
+verdiDockWidgetSetCurTab -dock widgetDock_<Local>
+verdiDockWidgetSetCurTab -dock widgetDock_<Member>
+verdiWindowWorkMode -win $_Verdi_1 -hardwareDebug
+verdiDockWidgetSetCurTab -dock widgetDock_MTB_SOURCE_TAB_1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvSetCursor -win $_nWave2 11.805789 -snap {("rf" 5)}
+wvSetCursor -win $_nWave2 20.660131 -snap {("rf" 5)}
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvSelectSignal -win $_nWave2 {( "G1" 1 )} 
+wvCopy -win $_nWave2
+wvScrollDown -win $_nWave2 7
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvSelectGroup -win $_nWave2 {G6}
+wvPaste -win $_nWave2
+wvSetPosition -win $_nWave2 {("dp" 7)}
+wvSetPosition -win $_nWave2 {("dp" 8)}
+wvSetPosition -win $_nWave2 {("dp" 9)}
+wvSetPosition -win $_nWave2 {("rf" 1)}
+wvSetPosition -win $_nWave2 {("rf" 3)}
+wvSetPosition -win $_nWave2 {("rf" 5)}
+wvSetPosition -win $_nWave2 {("rf" 6)}
+wvSetPosition -win $_nWave2 {("rf" 7)}
+wvSetPosition -win $_nWave2 {("G6" 0)}
+wvMoveSelected -win $_nWave2
+wvSetPosition -win $_nWave2 {("G6" 1)}
+wvSetPosition -win $_nWave2 {("G6" 1)}
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvSelectSignal -win $_nWave2 {( "cu" 9 )} 
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvSelectSignal -win $_nWave2 {( "dp" 4 )} 
+wvSetCursor -win $_nWave2 39.236887 -snap {("G1" 1)}
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 3
+wvSelectSignal -win $_nWave2 {( "cu" 11 )} 
+nMemCreateWindow
+srcHBSelect "testbench.dut.rvsingle.dp.rf" -win $_nTrace1
+srcSetScope -win $_nTrace1 "testbench.dut.rvsingle.dp.rf" -delim "."
+srcHBSelect "testbench.dut.rvsingle.dp.rf" -win $_nTrace1
+srcDeselectAll -win $_nTrace1
+srcSelect -signal "rf" -line 7 -pos 1 -win $_nTrace1
+srcSelect -win $_nTrace1 -range {7 10 10 1 2 1}
+srcDeselectAll -win $_nTrace1
+srcDeselectAll -win $_nTrace1
+srcSelect -signal "rf" -line 7 -pos 1 -win $_nTrace1
+nMemGetVariable -win $_nMem0 -var testbench.dut.rvsingle.dp.rf.rf -delim . -from \
+           DUMPED_BY_SIMULATOR -addrRange {[31:0]} -wordBitRange {[31:0]} \
+           -wordsInOneRow 8
+wvSetCursor -win $_nWave2 39.990608 -snap {("dmem" 2)}
+nMemSetDispOptions -win $_nMem0 -sync TRUE
+nMemSetDispOptions -win $_nMem0 -addrRadix Dec
+nMemSetDispOptions -win $_nMem0 -dispMode ADDR_HINT
+wvSetCursor -win $_nWave2 39.815977 -snap {("cu" 11)}
+nMemSetDispOptions -win $_nMem0 -dispMode ADDR_VALUE
+nMemSetDispOptions -win $_nMem0 -dispMode ADDR_HINT
+nMemCloseWindow -win $_nMem0
+verdiHideWindow -win $_nMem0
+nMemCreateWindow
+nMemCloseWindow -win $_nMem1
+verdiHideWindow -win $_nMem1
+nMemCreateWindow
+nMemGetVariable -win $_nMem2 -var testbench.dut.rvsingle.dp.rf.rf -delim . -from \
+           DUMPED_BY_SIMULATOR -addrRange {[31:0]} -wordBitRange {[31:0]} \
+           -wordsInOneRow 1
+nMemSetDispOptions -win $_nMem2 -sync TRUE
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvSetCursor -win $_nWave2 30.119947 -snap {("rf" 4)}
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvSetCursor -win $_nWave2 21.414760 -snap {("G1" 2)}
+wvSetCursor -win $_nWave2 10.794432 -snap {("G1" 2)}
+wvSetCursor -win $_nWave2 8.705187 -snap {("G1" 1)}
+wvSetCursor -win $_nWave2 4.874905 -snap {("G1" 1)}
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollDown -win $_nWave2 0
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollUp -win $_nWave2 1
+wvScrollDown -win $_nWave2 0
+wvSetCursor -win $_nWave2 29.075325 -snap {("G1" 1)}
+wvSetCursor -win $_nWave2 39.869757 -snap {("G1" 1)}
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+wvScrollDown -win $_nWave2 1
+nMemSetDispOptions -win $_nMem2 -addrRadix Dec
+nMemCreateWindow
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_8
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_9
+nMemGetVariable -win $_nMem3 -var testbench.dut.dmem.RAM -delim . -from \
+           DUMPED_BY_SIMULATOR -addrRange {[63:0]} -wordBitRange {[31:0]} \
+           -wordsInOneRow 8
+nMemSetDispOptions -win $_nMem3 -addrRadix Dec
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_8
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_9
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_8
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_9
+verdiWindowBeWindow -win $_nMem3
+verdiWindowBeDocked -win $_nMem3
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_8
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_9
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_8
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_9
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_8
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_9
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_8
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_9
+nMemCloseWindow -win $_nMem3
+verdiHideWindow -win $_nMem3
+nMemGetVariable -win $_nMem2 -var testbench.dut.dmem.RAM -delim . -from \
+           DUMPED_BY_SIMULATOR -addrRange {[63:0]} -wordBitRange {[31:0]} \
+           -wordsInOneRow 1
+nMemGetVariable -win $_nMem2 -var testbench.dut.rvsingle.dp.rf.rf -delim . -from \
+           DUMPED_BY_SIMULATOR -addrRange {[31:0]} -wordBitRange {[31:0]} \
+           -wordsInOneRow 1
+wvSetCursor -win $_nWave2 30.207303 -snap {("dp" 1)}
+nMemCreateWindow
+nMemGetVariable -win $_nMem4 -var testbench.dut.dmem.RAM -delim . -from \
+           DUMPED_BY_SIMULATOR -addrRange {[63:0]} -wordBitRange {[31:0]} \
+           -wordsInOneRow 1
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_8
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_10
+nMemSetDispOptions -win $_nMem4 -addrRadix Dec
+nMemSetDispOptions -win $_nMem4 -sync TRUE
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_8
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_10
+verdiDockToContainer -win $_nMem4 -newContainer
+verdiWindowResize -win $_dockContainer_1 -10 "19" "631" "727"
+verdiWindowBeWindow -win $_nMem4
+verdiWindowBeDocked -win $_nMem4
+verdiDockToContainer -win $_nMem4 -container "Verdi_1"
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_8
+wvSetCursor -win $_nWave2 86.256693 -snap {("rf" 4)}
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_10
+wvSetCursor -win $_nWave2 150.512691 -snap {("rf" 4)}
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_8
+verdiDockWidgetSetCurTab -dock windowDock_nMemory_10
+nMemCloseWindow -win $_nMem4
+verdiHideWindow -win $_nMem4
+verdiWindowSaveUserLayout -win $_Verdi_1 "UserMode_1"

@@ -1,0 +1,19 @@
+# Vivado
+build/
+*.jou
+*.log
+*.str
+.Xil/
+.vivado/
+xsim.dir/
+.xsim/
+*.wdb
+*.pb
+webtalk*
+
+# Simulation run directory
+sim/work/
+sim/vcs_work/
+
+# Firmware
+sw/build/

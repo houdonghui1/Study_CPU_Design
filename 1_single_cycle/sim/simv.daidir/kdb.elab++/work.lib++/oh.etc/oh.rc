@@ -1,0 +1,6 @@
+@elabcom rc file Version 1.0
+[oh]
+invokeDir = /home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/sim
+hostCommand = -lib /home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/sim/simv.daidir/work -elab /home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/sim/simv.daidir/kdb -simflow -top testbench +disable_message+C00380+C00381 +disable_message+C00388+C00\
+389 -SNPS_ELABCOM -saveElab
+simType = VCS

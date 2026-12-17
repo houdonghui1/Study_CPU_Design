@@ -1,0 +1,17 @@
+/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/rtl/adder.sv
+/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/rtl/alu.sv
+/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/rtl/aludec.sv
+/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/rtl/controller.sv
+/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/rtl/datapath.sv
+/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/rtl/dmem.sv
+/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/rtl/extend.sv
+/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/rtl/flopr.sv
+/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/rtl/imem.sv
+/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/rtl/maindec.sv
+/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/rtl/mux2.sv
+/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/rtl/mux3.sv
+/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/rtl/regfile.sv
+/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/rtl/riscvsingle.sv
+/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/tb/testbench.sv
+/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/tb/top.sv
+/home/houdonghui/synopsys/vcs-mx/O-2018.09-SP2/etc/sva/rec_ltl_classes_package.svp

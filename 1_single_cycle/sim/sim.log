@@ -1,0 +1,19 @@
+Command: /home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/sim/./simv -l sim.log
+Chronologic VCS simulator copyright 1991-2018
+Contains Synopsys proprietary information.
+Compiler version O-2018.09-SP2_Full64; Runtime version O-2018.09-SP2_Full64;  Sep 16 14:14 2026
+*Verdi* Loading libsscore_vcs201809.so
+FSDB Dumper for VCS, Release Verdi_O-2018.09-SP2, Linux x86_64/64bit, 02/21/2019
+(C) 1996 - 2019 by Synopsys, Inc.
+*Verdi* : Create FSDB file 'waveform.fsdb'
+*Verdi* : Begin traversing the scope (testbench), layer (0).
+*Verdi* : Enable +all dumping.
+*Verdi* : End of traversing.
+Simulation succeeded
+$stop at time 305 Scope: testbench File: ../tb/testbench.sv Line: 30
+
+ucli% q
+            V C S   S i m u l a t i o n   R e p o r t 
+Time: 305
+CPU Time:      0.150 seconds;       Data structure size:   0.0Mb
+Wed Sep 16 14:14:25 2026

@@ -1,0 +1,7 @@
+Command Line: /home/houdonghui/synopsys/vcs-mx/O-2018.09-SP2/linux64/bin/elabcom -logdir /home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/sim/simv.daidir/elabcomLog -simvdaidir /home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/sim/simv.daidir -lib /home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/sim/simv.daidir/work -elab /home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/sim/simv.daidir/kdb -simflow -top testbench -ssz -ssz -ssv -ssy +disable_message+C00380+C00381 +disable_message+C00388+C00389
+uname(Linux secure-Precision-3660 5.15.0-139-generic #149~20.04.1-Ubuntu SMP Wed Apr 16 08:29:56 UTC 2025 x86_64)
+[INFO] error/warning message 'C00380' has been suppressed.
+[INFO] error/warning message 'C00381' has been suppressed.
+[INFO] error/warning message 'C00388' has been suppressed.
+[INFO] error/warning message 'C00389' has been suppressed.
+au time 0.083053 0.010074 0.003412 delta 92819456 92819456 total 170905600 170905600

@@ -1,0 +1,92 @@
+@verdi rc file Version 1.0
+[General]
+saveDB = TRUE
+relativePath = FALSE
+saveSingleView = FALSE
+saveNWaveWinId = 
+VerdiVersion = Verdi_O-2018.09-SP2
+[KeyNote]
+Line1 = Automatic Backup 0
+Line2 = Save Open Database Information: Yes
+Line3 = Path Option: Absolute Paths
+Line4 = Windows Option: All Windows
+[TestBench]
+ConstrViewShow = 0
+InherViewShow = 0
+FSDBMsgShow = 0
+AnnotationShow = 0
+Console = FALSE
+powerDumped = 0
+[hb]
+postSimFile = /home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/sim/waveform.fsdb
+syncTime = 60
+viewport = 0 26 1920 1016 0 0 386 1918
+activeNode = "testbench.dut.rvsingle.c.md"
+activeScope = "testbench.dut.rvsingle.c.md"
+activeFile = "../rtl/maindec.sv"
+interactiveMode = False
+viewType = Source
+simulatorMode = False
+sourceBeginLine = 0
+baMode = False
+srcLineNum = True
+AutoWrap = True
+IdentifyFalseLogic = False
+syncSignal = False
+traceMode = Hierarchical
+showTraceInSchema = True
+paMode = False
+funcMode = False
+powerAwareAnnot = True
+amsAnnot = True
+traceCrossHier = True
+DnDtraceCrossHierOnly = True
+traceIncTopPort = False
+leadingZero = False
+signalPane = False
+Scope1 = "testbench.dut.rvsingle.c.md"
+Scope2 = "testbench.dut.rvsingle.c.ad"
+Scope3 = "testbench.dut.rvsingle.c"
+Scope4 = "testbench.dut.rvsingle.dp"
+Scope5 = "testbench.dut.rvsingle.dp.alu"
+Scope6 = "testbench"
+multipleSelection = 1 6 11 0 0
+sdfCheckUndef = FALSE
+simFlow = FALSE
+[hb.design]
+importCmd = "-dbdir" "/home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/sim/simv.daidir" 
+invokeDir = /home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/sim
+[hb.sourceTab.1]
+scope = testbench.dut.rvsingle.c.md
+File = /home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/rtl/maindec.sv
+Line = 1
+[nMemoryManager]
+WaveformFile = /home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/sim/waveform.fsdb
+UserActionNum = 0
+nMemWindowNum = 1
+[nMemoryWindow_0]
+nMemGetVariable = -var testbench.dut.rvsingle.dp.rf.rf -from DUMPED_BY_SIMULATOR -addrRange [31:0] -wordBitRange [31:0] -wordsInOneRow 1
+nMemSetTime = -time 60
+nMemSetDispOptions = -addrRadix Dec -addrColWidth 120 -valueColWidth 100
+nMemSetRadix = -format Hex -notation Unsigned
+[wave.0]
+viewPort = 0 27 1402 744 145 65
+primaryWindow = TRUE
+SessionFile = /home/houdonghui/OPEN_SOURCE/Study_CPU_Design/1_single_cycle/sim/verdiLog/novas_autosave.ses.wave.0
+displayGrid = FALSE
+hierarchicalName = FALSE
+snap = TRUE
+displayLeadingZeros = FALSE
+fixDelta = FALSE
+displayCursorMarker = FALSE
+autoUpdate = FALSE
+highlightGlitchs = FALSE
+waveformSyncCursorMarker = FALSE
+waveformSyncHorizontalRange = FALSE
+waveformSyncVerticalscroll = FALSE
+displayErrors = TRUE
+displayMsgSymbols = TRUE
+showMsgDescriptions = TRUE
+autoFit = FALSE
+displayDeltaY = FALSE
+centerCursor = FALSE
